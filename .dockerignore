@@ -1,0 +1,21 @@
+# No copiar al contexto de build
+.git/
+.gitignore
+.gitattributes
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+.env.*
+!.env.example
+staticfiles/
+docs/
+*.md
+.vscode/
+.idea/
+Dockerfile
+docker-compose*.yml
+.dockerignore
