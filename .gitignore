@@ -1,0 +1,22 @@
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Python
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+
+# Base de datos local
+db.sqlite3
+*.sqlite3
+
+# Varios
+staticfiles/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
