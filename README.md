@@ -1,3 +1,4 @@
+
 # product_service — Django REST + Docker
 
 Práctica individual Semana 14 (Desarrollo de Aplicaciones Web).
