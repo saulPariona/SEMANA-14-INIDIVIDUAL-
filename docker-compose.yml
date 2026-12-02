@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:15
+    restart: unless-stopped
+    # Las credenciales salen del archivo .env (no se escriben aqui)
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - backend
+    # Sin "ports": la DB NO se expone al host, solo es accesible por la red interna
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Tarea de un solo uso: aplica migraciones antes de levantar "web".
+  # Asi, al escalar web=2, las replicas no compiten migrando a la vez.
+  migrate:
+    build: .
+    image: product_service:latest
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+    restart: "no"
+
+  web:
+    image: product_service:latest
+    restart: unless-stopped
+    env_file: .env
+    # Rango de puertos: permite `docker compose up --scale web=2`
+    # (cada replica toma un puerto libre del rango).
+    ports:
+      - "${WEB_PORTS:-8080-8081}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - backend
+      - frontend
+    stop_grace_period: 25s
+
+volumes:
+  pgdata:
+
+networks:
+  # Red interna: sin salida a internet, solo web/migrate <-> db
+  backend:
+    internal: true
+  # Red para publicar el puerto de web hacia el host
+  frontend:
