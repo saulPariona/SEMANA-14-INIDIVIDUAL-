@@ -1,0 +1,32 @@
+### Pruebas con la extension REST Client de VS Code
+@base = http://localhost:8080
+
+### Health check
+GET {{base}}/health/
+
+### Listar productos
+GET {{base}}/api/products/
+
+### Crear producto
+POST {{base}}/api/products/
+Content-Type: application/json
+
+{"nombre": "Audifonos", "precio": "99.90", "stock": 15, "categoria": "Audio"}
+
+### Detalle
+GET {{base}}/api/products/1/
+
+### Actualizar stock
+PATCH {{base}}/api/products/1/
+Content-Type: application/json
+
+{"stock": 12}
+
+### Validacion: precio negativo (400)
+POST {{base}}/api/products/
+Content-Type: application/json
+
+{"nombre": "Error", "precio": "-5", "stock": 1, "categoria": "X"}
+
+### Eliminar
+DELETE {{base}}/api/products/6/
